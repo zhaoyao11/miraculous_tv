@@ -1,1 +1,2 @@
-// 共享常量
+export { Role } from './role';
+export { ApiCode } from './api-code';
