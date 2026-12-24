@@ -1,24 +1,16 @@
 /**
- * API 业务状态码
+ * API 业务状态码枚举
  *
  * code = 0 表示成功，非 0 表示业务错误
- * HTTP 状态码用于网络层错误（401/403/404/500 等）
+ * 与 HTTP 状态码分离，HTTP 状态码见 HttpCode
+ *
+ * 使用方式：
+ * - 网络层错误（需要登录、无权限、资源不存在等）→ 设置 ctx.status = HttpCode.UNAUTHORIZED
+ * - 业务层错误（用户名已存在、密码错误等）→ ctx.body.code = ApiCode.FAIL
  */
 export enum ApiCode {
   /** 成功 */
   SUCCESS = 0,
-  /** 通用业务错误 */
+  /** 通用业务错误（如用户名已存在、密码错误等） */
   FAIL = 1,
-  /** 参数校验失败 */
-  PARAM_ERROR = 400,
-  /** 未认证（需要登录） */
-  UNAUTHORIZED = 401,
-  /** 无权限（角色不够） */
-  FORBIDDEN = 403,
-  /** 资源不存在 */
-  NOT_FOUND = 404,
-  /** 资源冲突（如用户名已存在） */
-  CONFLICT = 409,
-  /** 服务器内部错误 */
-  INTERNAL_ERROR = 500,
 }
