@@ -1,14 +1,16 @@
 <template>
   <div class="layout">
-    <slot />
+    <HomeView />
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import HomeView from '@/views/homeView.vue';
+</script>
 
 <style scoped>
 .layout {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
 }
 </style>

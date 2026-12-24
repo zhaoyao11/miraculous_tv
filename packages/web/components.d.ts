@@ -11,5 +11,6 @@ declare module 'vue' {
     AResult: (typeof import('ant-design-vue/es'))['Result'];
     RouterLink: (typeof import('vue-router'))['RouterLink'];
     RouterView: (typeof import('vue-router'))['RouterView'];
+    VideoCard: (typeof import('./src/components/videoCard.vue'))['default'];
   }
 }
