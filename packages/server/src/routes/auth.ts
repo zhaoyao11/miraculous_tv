@@ -13,7 +13,7 @@ import Router from 'koa-router';
 import { authController } from '../controllers/auth.controller';
 import { authMiddleware } from '../middlewares/auth';
 
-const router = new Router({ prefix: '/auth' });
+const router = new Router({ prefix: '/api/auth' });
 
 // 公开接口
 router.post('/register', (ctx, next) => authController.register(ctx, next));
