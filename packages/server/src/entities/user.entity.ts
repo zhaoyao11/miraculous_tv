@@ -20,27 +20,27 @@ export class User {
   id: number;
 
   @Index({ unique: true })
-  @Column({ length: 50, comment: '用户名' })
+  @Column({ type: 'varchar', length: 50, comment: '用户名' })
   username: string;
 
-  @Column({ length: 255, select: false, comment: 'bcrypt 哈希密码' })
+  @Column({ type: 'varchar', length: 255, select: false, comment: 'bcrypt 哈希密码' })
   password: string;
 
-  @Column({ length: 50, default: '', comment: '昵称' })
+  @Column({ type: 'varchar', length: 50, default: '', comment: '昵称' })
   nickname: string;
 
-  @Column({ length: 500, default: '', comment: '头像 URL' })
+  @Column({ type: 'varchar', length: 500, default: '', comment: '头像 URL' })
   avatar: string;
 
-  @Column({ type: 'text', default: '', comment: '个人简介' })
+  @Column({ type: 'varchar', length: 1000, default: '', comment: '个人简介' })
   bio: string;
 
   @Column({ type: 'enum', enum: Role, default: Role.USER, comment: '角色' })
   role: Role;
 
-  @CreateDateColumn({ name: 'created_at', comment: '创建时间' })
+  @CreateDateColumn({ type: 'timestamp', name: 'created_at', comment: '创建时间' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', comment: '更新时间' })
+  @UpdateDateColumn({ type: 'timestamp', name: 'updated_at', comment: '更新时间' })
   updatedAt: Date;
 }

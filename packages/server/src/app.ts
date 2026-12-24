@@ -8,6 +8,8 @@
  * 4. 启动 HTTP 服务
  */
 
+import 'reflect-metadata';
+
 import Koa from 'koa';
 import koaBody from 'koa-body';
 import staticServe from 'koa-static';
