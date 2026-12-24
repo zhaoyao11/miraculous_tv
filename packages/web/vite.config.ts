@@ -9,6 +9,8 @@ import path from 'path';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const isProd = mode === 'production';
+  // 仅在 ANALYZE=true 时生成打包分析报告
+  const shouldAnalyze = env.ANALYZE === 'true';
 
   return {
     plugins: [
@@ -28,11 +30,11 @@ export default defineConfig(({ mode }) => {
         algorithm: 'gzip',
         ext: '.gz',
       }),
-      // 打包体积分析（仅生产环境生成）
-      isProd &&
+      // 打包体积分析（仅在 ANALYZE=true 时生成）
+      shouldAnalyze &&
         visualizer({
           filename: 'dist/stats.html',
-          open: false,
+          open: true,
           gzipSize: true,
           brotliSize: true,
         }),
