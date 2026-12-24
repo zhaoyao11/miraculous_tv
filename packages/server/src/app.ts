@@ -14,14 +14,13 @@ import Koa from 'koa';
 import koaBody from 'koa-body';
 import staticServe from 'koa-static';
 import path from 'path';
-import log4js from 'log4js';
 import { config } from './config';
 import { AppDataSource } from './data-source';
 import { authRoutes } from './routes';
+import { getLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
-const logger = log4js.getLogger('app');
-logger.level = config.isDev ? 'debug' : 'info';
+const logger = getLogger('app');
 
 async function bootstrap(): Promise<void> {
   // 1. 初始化数据库

@@ -8,10 +8,13 @@ import { AppDataSource } from '../data-source';
 import { User } from '../entities/user.entity';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import type { AccessTokenPayload } from '../utils/jwt';
+import { getLogger } from '../utils/logger';
 import { Role, ApiCode } from '@miraculous-tv/shared';
 import type { User as IUser } from '@miraculous-tv/shared';
 import * as bcrypt from 'bcryptjs';
 import { config } from '../config';
+
+const logger = getLogger('auth-service');
 
 const userRepository = AppDataSource.getRepository(User);
 
@@ -56,6 +59,7 @@ export class AuthService {
       role: Role.USER,
     });
     await userRepository.save(user);
+    logger.info(`用户注册成功: ${username} (id=${user.id})`);
 
     // 签发 Token
     const accessToken = signAccessToken({
@@ -103,6 +107,8 @@ export class AuthService {
     });
     const refreshToken = signRefreshToken({ userId: user.id, type: 'refresh' });
 
+    logger.info(`用户登录成功: ${username} (id=${user.id})`);
+
     return { accessToken, refreshToken, user: toSafeUser(user) };
   }
 
@@ -113,6 +119,7 @@ export class AuthService {
     try {
       payload = verifyRefreshToken(refreshToken);
     } catch {
+      logger.warn('refreshToken 验证失败');
       const err = new Error('refreshToken 无效或已过期') as Error & { status: number };
       err.status = 401;
       throw err;
