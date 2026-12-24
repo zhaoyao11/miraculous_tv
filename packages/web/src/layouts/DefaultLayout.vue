@@ -1,12 +1,10 @@
 <template>
   <div class="layout">
-    <HomeView />
+    <router-view />
   </div>
 </template>
 
-<script setup lang="ts">
-import HomeView from '@/views/homeView.vue';
-</script>
+<script setup lang="ts"></script>
 
 <style scoped>
 .layout {

@@ -6,8 +6,15 @@ import { isLoggedIn } from '@/utils/token';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'Home',
     component: () => import('@/layouts/DefaultLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/views/homeView.vue'),
+        meta: { title: '首页' },
+      },
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
