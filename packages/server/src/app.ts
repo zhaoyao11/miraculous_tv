@@ -1,0 +1,80 @@
+/**
+ * Koa 应用入口
+ *
+ * 职责：
+ * 1. 初始化数据库连接
+ * 2. 注册全局中间件（JSON 解析、日志、静态文件）
+ * 3. 挂载业务路由
+ * 4. 启动 HTTP 服务
+ */
+
+import Koa from 'koa';
+import koaBody from 'koa-body';
+import staticServe from 'koa-static';
+import path from 'path';
+import log4js from 'log4js';
+import { config } from './config';
+import { AppDataSource } from './data-source';
+import { ApiCode, HttpCode } from '@miraculous-tv/shared';
+
+const logger = log4js.getLogger('app');
+logger.level = config.isDev ? 'debug' : 'info';
+
+async function bootstrap(): Promise<void> {
+  // 1. 初始化数据库
+  logger.info('正在连接数据库...');
+  await AppDataSource.initialize();
+  logger.info('数据库连接成功');
+
+  // 2. 创建 Koa 应用
+  const app = new Koa();
+
+  // 3. 全局中间件
+  app.use(
+    koaBody({
+      multipart: true,
+      formidable: {
+        maxFileSize: 500 * 1024 * 1024, // 500MB（视频上传）
+        uploadDir: path.join(__dirname, '../uploads'),
+        keepExtensions: true,
+      },
+    }),
+  );
+
+  app.use(
+    staticServe(path.join(__dirname, '../public'), {
+      maxage: config.isProd ? 1000 * 60 * 60 * 24 : 0, // 生产环境缓存 1 天
+    }),
+  );
+
+  // 4. 全局错误处理
+  app.use(async (ctx, next) => {
+    try {
+      await next();
+    } catch (err) {
+      const error = err as Error & { status?: number };
+      logger.error('未捕获的异常:', error);
+      ctx.status = error.status || HttpCode.INTERNAL_SERVER_ERROR;
+      ctx.body = {
+        code: ApiCode.FAIL,
+        message: config.isProd ? '服务器内部错误' : error.message,
+        data: null,
+      };
+    }
+  });
+
+  // 5. 业务路由（后续按模块挂载）
+  // app.use(authRoutes.routes()).use(authRoutes.allowedMethods());
+  // app.use(videoRoutes.routes()).use(videoRoutes.allowedMethods());
+  // ...
+
+  // 6. 启动 HTTP 服务
+  app.listen(config.port, () => {
+    logger.info(`🚀 服务已启动: http://localhost:${config.port} (${config.env})`);
+  });
+}
+
+bootstrap().catch((err) => {
+  logger.fatal('应用启动失败:', err);
+  process.exit(1);
+});
