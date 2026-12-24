@@ -10,18 +10,18 @@ export const useUserStore = defineStore('user', () => {
 
   /** 登录 */
   async function login(username: string, password: string) {
-    const { accessToken } = await authApi.login({ username, password });
+    const { accessToken, user } = await authApi.login({ username, password });
     setAccessToken(accessToken);
+    userInfo.value = user;
     loggedIn.value = true;
-    await fetchProfile();
   }
 
-  /** 注册 */
-  async function register(username: string, password: string, nickname?: string) {
-    const { accessToken } = await authApi.register({ username, password, nickname });
+  /** 注册（注册即登录） */
+  async function register(username: string, password: string) {
+    const { accessToken, user } = await authApi.register({ username, password });
     setAccessToken(accessToken);
+    userInfo.value = user;
     loggedIn.value = true;
-    await fetchProfile();
   }
 
   /** 获取用户信息 */
