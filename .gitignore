@@ -6,7 +6,10 @@ dist/
 build/
 
 # Environment variables
-.env
+# 后端 .env 含敏感信息（数据库密码、JWT密钥等），始终忽略
+packages/server/.env
+packages/server/.env.*
+# 前端 .env 仅含非敏感默认值，可提交；.local 文件含个人覆盖，忽略
 .env.local
 .env.*.local
 
