@@ -15,6 +15,7 @@ import path from 'path';
 import log4js from 'log4js';
 import { config } from './config';
 import { AppDataSource } from './data-source';
+import { authRoutes } from './routes';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
 const logger = log4js.getLogger('app');
@@ -63,10 +64,8 @@ async function bootstrap(): Promise<void> {
     }
   });
 
-  // 5. 业务路由（后续按模块挂载）
-  // app.use(authRoutes.routes()).use(authRoutes.allowedMethods());
-  // app.use(videoRoutes.routes()).use(videoRoutes.allowedMethods());
-  // ...
+  // 5. 业务路由
+  app.use(authRoutes.routes()).use(authRoutes.allowedMethods());
 
   // 6. 启动 HTTP 服务
   app.listen(config.port, () => {

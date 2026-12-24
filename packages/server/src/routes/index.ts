@@ -1,1 +1,1 @@
-// 路由定义
+export { authRoutes } from './auth';

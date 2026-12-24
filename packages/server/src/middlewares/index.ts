@@ -1,1 +1,1 @@
-// Koa 中间件
+export { authMiddleware } from './auth';
