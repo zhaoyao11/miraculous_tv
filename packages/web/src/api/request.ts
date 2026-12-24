@@ -7,11 +7,12 @@ import axios from 'axios';
 import { message } from 'ant-design-vue';
 import { getAccessToken, setAccessToken, clearAccessToken } from '@/utils/token';
 import type { ApiResponse } from '@miraculous-tv/shared';
+import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
 export type { ApiResponse };
 
 const request = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 15000,
   withCredentials: true, // 携带 Cookie（httpOnly refreshToken）
 });
@@ -34,7 +35,7 @@ request.interceptors.response.use(
     const res = response.data as ApiResponse;
 
     // 业务错误
-    if (res.code !== 0) {
+    if (res.code !== ApiCode.SUCCESS) {
       message.error(res.message || '请求失败');
       return Promise.reject(new Error(res.message || 'Error'));
     }
@@ -45,7 +46,7 @@ request.interceptors.response.use(
     const { response, config } = error;
 
     // 401 → 尝试刷新 accessToken
-    if (response?.status === 401 && !config._retry) {
+    if (response?.status === HttpCode.UNAUTHORIZED && !config._retry) {
       config._retry = true;
 
       try {
@@ -70,7 +71,7 @@ request.interceptors.response.use(
     }
 
     // 403
-    if (response?.status === 403) {
+    if (response?.status === HttpCode.FORBIDDEN) {
       message.error('没有权限执行此操作');
     }
 
@@ -96,7 +97,7 @@ async function doRefresh(): Promise<string> {
     { withCredentials: true },
   );
 
-  if (res.data.code !== 0) {
+  if (res.data.code !== ApiCode.SUCCESS) {
     throw new Error('刷新令牌失败');
   }
 
