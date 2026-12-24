@@ -2,10 +2,13 @@ import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import Components from 'unplugin-vue-components/vite';
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers';
+import viteCompression from 'vite-plugin-compression';
+import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isProd = mode === 'production';
 
   return {
     plugins: [
@@ -17,12 +20,55 @@ export default defineConfig(({ mode }) => {
           }),
         ],
       }),
-    ],
+      // Gzip 压缩：构建时生成 .gz 文件，Nginx 直接发送预压缩文件
+      viteCompression({
+        verbose: true,
+        disable: !isProd,
+        threshold: 10240, // 仅压缩大于 10KB 的文件
+        algorithm: 'gzip',
+        ext: '.gz',
+      }),
+      // 打包体积分析（仅生产环境生成）
+      isProd &&
+        visualizer({
+          filename: 'dist/stats.html',
+          open: false,
+          gzipSize: true,
+          brotliSize: true,
+        }),
+    ].filter(Boolean),
+
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
       },
     },
+
+    esbuild: {
+      // 生产环境移除 console.log 和 debugger
+      drop: isProd ? ['console', 'debugger'] : [],
+    },
+
+    build: {
+      // chunk 大小警告阈值（KB）
+      chunkSizeWarningLimit: 1000,
+      rollupOptions: {
+        output: {
+          // 分包策略：按依赖类别拆分，充分利用浏览器缓存
+          manualChunks: {
+            // Vue 核心全家桶
+            'vue-vendor': ['vue', 'vue-router', 'pinia'],
+            // Ant Design Vue UI 库
+            'antd-vendor': ['ant-design-vue', '@ant-design/icons-vue'],
+            // 视频播放器（体积大，只在视频页用到）
+            'player-vendor': ['xgplayer', 'xgplayer-hls'],
+            // 工具库
+            'utils-vendor': ['axios', 'dayjs'],
+          },
+        },
+      },
+    },
+
     server: {
       port: 5173,
       proxy: {
