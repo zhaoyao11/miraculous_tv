@@ -24,12 +24,28 @@ export const useUserStore = defineStore('user', () => {
     loggedIn.value = true;
   }
 
-  /** 获取用户信息 */
+  /**
+   * 获取当前用户信息
+   *
+   * getProfile 接口为可选鉴权：
+   * - 返回用户信息 → 已登录，更新 store
+   * - 返回 null → 游客，确保 store 为未登录状态
+   *
+   * 如果 accessToken 过期，请求会 401 → 拦截器自动 refresh → 重发
+   * 如果 refresh 也失败（refreshToken 不存在或过期），静默处理
+   */
   async function fetchProfile() {
-    if (!isLoggedIn()) return;
     try {
-      userInfo.value = (await authApi.getProfile()) as User;
+      const user = (await authApi.getProfile()) as User | null;
+      if (user) {
+        userInfo.value = user;
+        loggedIn.value = true;
+      } else {
+        userInfo.value = null;
+        loggedIn.value = false;
+      }
     } catch {
+      // 网络错误或 refresh 失败，保持未登录状态
       logout();
     }
   }

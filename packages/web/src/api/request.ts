@@ -61,10 +61,16 @@ request.interceptors.response.use(
         // 用新 token 重发原请求
         config.headers.Authorization = `Bearer ${newAccessToken}`;
         return request(config);
-      } catch (refreshError) {
+      } catch {
         clearAccessToken();
-        redirectToLogin();
-        return Promise.reject(refreshError);
+
+        // 只有标记为 _requireAuth 的请求才跳转登录页
+        // 可选鉴权的请求（如 getProfile）静默失败即可
+        if (config._requireAuth) {
+          redirectToLogin();
+        }
+
+        return Promise.reject(new Error('登录已过期'));
       } finally {
         refreshPromise = null;
       }

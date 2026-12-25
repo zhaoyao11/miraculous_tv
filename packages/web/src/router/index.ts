@@ -43,11 +43,6 @@ router.beforeEach(async (to, _from, next) => {
 
   const userStore = useUserStore();
 
-  // 已登录但 store 里没有 userInfo（页面刷新），拉取一次
-  if (isLoggedIn() && !userStore.userInfo) {
-    await userStore.fetchProfile();
-  }
-
   const needAuth = to.meta.requiresAuth as boolean;
   const needAdmin = to.meta.requiresAdmin as boolean;
   const guestOnly = to.meta.guestOnly as boolean;

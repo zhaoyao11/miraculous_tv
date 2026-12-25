@@ -24,8 +24,8 @@ export function clearAccessToken(): void {
 
 /**
  * 判断是否"可能"已登录
- * accessToken 刷新页面后丢失，所以只要内存中还有 token 就算已登录
- * 页面刷新后需调用 /auth/refresh 尝试恢复登录态
+ * accessToken 存内存，页面刷新后丢失
+ * 页面刷新后通过 getProfile（可选鉴权）恢复登录态，不主动调 refresh
  */
 export function isLoggedIn(): boolean {
   return !!accessToken;

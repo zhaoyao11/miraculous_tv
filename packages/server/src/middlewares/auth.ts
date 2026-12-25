@@ -16,6 +16,7 @@ declare module 'koa' {
   interface DefaultContext {
     state: {
       user?: AccessTokenPayload;
+      traceId?: string;
     };
   }
 }
@@ -50,4 +51,25 @@ export async function authMiddleware(ctx: Context, next: Next): Promise<void> {
       data: null,
     };
   }
+}
+
+/**
+ * 可选鉴权中间件
+ *
+ * 带了 token 就解析并挂到 ctx.state.user，没带或过期就跳过，不返回 401
+ * 适用于游客也能访问、但登录后返回更多数据的接口（如首页、个人主页等）
+ */
+export async function optionalAuthMiddleware(ctx: Context, next: Next): Promise<void> {
+  const authHeader = ctx.headers.authorization;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7);
+    try {
+      ctx.state.user = verifyAccessToken(token);
+    } catch {
+      // token 过期或无效，不阻断请求，ctx.state.user 保持 undefined
+    }
+  }
+
+  await next();
 }

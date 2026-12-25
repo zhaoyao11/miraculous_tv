@@ -40,14 +40,6 @@ export class AuthController {
       maxAge: config.cookie.maxAge,
     });
 
-    // 设置登录标记 Cookie（非 httpOnly，供前端 JS 读取判断是否调 refresh）
-    ctx.cookies.set(config.cookie.loggedInFlag, '1', {
-      httpOnly: false,
-      secure: config.cookie.secure,
-      sameSite: config.cookie.sameSite,
-      maxAge: config.cookie.maxAge,
-    });
-
     ctx.status = HttpCode.CREATED;
     ctx.body = {
       code: ApiCode.SUCCESS,
@@ -74,14 +66,6 @@ export class AuthController {
 
     ctx.cookies.set(config.cookie.name, refreshToken, {
       httpOnly: config.cookie.httpOnly,
-      secure: config.cookie.secure,
-      sameSite: config.cookie.sameSite,
-      maxAge: config.cookie.maxAge,
-    });
-
-    // 设置登录标记 Cookie（非 httpOnly，供前端 JS 读取判断是否调 refresh）
-    ctx.cookies.set(config.cookie.loggedInFlag, '1', {
-      httpOnly: false,
       secure: config.cookie.secure,
       sameSite: config.cookie.sameSite,
       maxAge: config.cookie.maxAge,
@@ -114,9 +98,25 @@ export class AuthController {
     };
   }
 
-  /** GET /auth/profile */
+  /**
+   * GET /auth/profile
+   *
+   * 可选鉴权：带了有效 token 返回用户信息，没带或过期返回 null（游客）
+   * 前端页面刷新时统一调此接口恢复登录态，无需单独调 refresh
+   */
   async getProfile(ctx: Context, _next: Next): Promise<void> {
-    const payload = ctx.state.user as AccessTokenPayload;
+    const payload = ctx.state.user as AccessTokenPayload | undefined;
+
+    // 未登录或 token 过期，返回 null（游客状态）
+    if (!payload) {
+      ctx.body = {
+        code: ApiCode.SUCCESS,
+        message: 'success',
+        data: null,
+      };
+      return;
+    }
+
     const user = await authService.getProfile(payload.userId);
 
     ctx.body = {
@@ -130,17 +130,8 @@ export class AuthController {
   async logout(ctx: Context, _next: Next): Promise<void> {
     logger.info('用户登出');
 
-    // 清除 refreshToken Cookie
     ctx.cookies.set(config.cookie.name, '', {
       httpOnly: config.cookie.httpOnly,
-      secure: config.cookie.secure,
-      sameSite: config.cookie.sameSite,
-      maxAge: 0,
-    });
-
-    // 清除登录标记 Cookie
-    ctx.cookies.set(config.cookie.loggedInFlag, '', {
-      httpOnly: false,
       secure: config.cookie.secure,
       sameSite: config.cookie.sameSite,
       maxAge: 0,
