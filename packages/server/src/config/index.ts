@@ -51,6 +51,11 @@ export const config = {
     httpOnly: true,
     /** 同源策略（lax 允许顶部导航携带，none 允许跨域） */
     sameSite: (process.env.COOKIE_SAMESITE as 'lax' | 'none' | 'strict') || 'lax',
+    /**
+     * 登录标记 Cookie 名称（非 httpOnly，供前端 JS 读取）
+     * 前端刷新页面时检查此 Cookie，存在才调 refresh 接口，避免游客发起无效请求
+     */
+    loggedInFlag: 'logged_in',
   },
 
   /** 阿里云 OSS 配置 */

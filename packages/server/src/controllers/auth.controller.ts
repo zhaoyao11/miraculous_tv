@@ -40,6 +40,14 @@ export class AuthController {
       maxAge: config.cookie.maxAge,
     });
 
+    // 设置登录标记 Cookie（非 httpOnly，供前端 JS 读取判断是否调 refresh）
+    ctx.cookies.set(config.cookie.loggedInFlag, '1', {
+      httpOnly: false,
+      secure: config.cookie.secure,
+      sameSite: config.cookie.sameSite,
+      maxAge: config.cookie.maxAge,
+    });
+
     ctx.status = HttpCode.CREATED;
     ctx.body = {
       code: ApiCode.SUCCESS,
@@ -66,6 +74,14 @@ export class AuthController {
 
     ctx.cookies.set(config.cookie.name, refreshToken, {
       httpOnly: config.cookie.httpOnly,
+      secure: config.cookie.secure,
+      sameSite: config.cookie.sameSite,
+      maxAge: config.cookie.maxAge,
+    });
+
+    // 设置登录标记 Cookie（非 httpOnly，供前端 JS 读取判断是否调 refresh）
+    ctx.cookies.set(config.cookie.loggedInFlag, '1', {
+      httpOnly: false,
       secure: config.cookie.secure,
       sameSite: config.cookie.sameSite,
       maxAge: config.cookie.maxAge,
@@ -114,8 +130,17 @@ export class AuthController {
   async logout(ctx: Context, _next: Next): Promise<void> {
     logger.info('用户登出');
 
+    // 清除 refreshToken Cookie
     ctx.cookies.set(config.cookie.name, '', {
       httpOnly: config.cookie.httpOnly,
+      secure: config.cookie.secure,
+      sameSite: config.cookie.sameSite,
+      maxAge: 0,
+    });
+
+    // 清除登录标记 Cookie
+    ctx.cookies.set(config.cookie.loggedInFlag, '', {
+      httpOnly: false,
       secure: config.cookie.secure,
       sameSite: config.cookie.sameSite,
       maxAge: 0,
