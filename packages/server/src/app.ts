@@ -17,7 +17,8 @@ import path from 'path';
 import { config } from './config';
 import { AppDataSource } from './data-source';
 import { authRoutes } from './routes';
-import { getLogger } from './utils/logger';
+import { traceIdMiddleware } from './middlewares';
+import { getLogger, createLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
 const logger = getLogger('app');
@@ -32,6 +33,9 @@ async function bootstrap(): Promise<void> {
   const app = new Koa();
 
   // 3. 全局中间件
+  // traceId 中间件必须放在最前面，确保后续所有中间件/路由都能拿到 traceId
+  app.use(traceIdMiddleware);
+
   app.use(
     koaBody({
       multipart: true,
@@ -55,7 +59,8 @@ async function bootstrap(): Promise<void> {
       await next();
     } catch (err) {
       const error = err as Error & { status?: number };
-      logger.error('未捕获的异常:', error);
+      const errorLogger = createLogger('app', ctx.state.traceId);
+      errorLogger.error('未捕获的异常:', error);
       ctx.status = error.status || HttpCode.INTERNAL_SERVER_ERROR;
       ctx.body = {
         code: ApiCode.FAIL,

@@ -10,10 +10,12 @@ import { authService } from '../services/auth.service';
 import { config } from '../config';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 import type { AccessTokenPayload } from '../utils/jwt';
+import { createLogger } from '../utils/logger';
 
 export class AuthController {
   /** POST /auth/register */
   async register(ctx: Context, _next: Next): Promise<void> {
+    const logger = createLogger('auth-controller', ctx.state.traceId);
     const { username, password } = ctx.request.body as {
       username: string;
       password: string;
@@ -26,6 +28,7 @@ export class AuthController {
       return;
     }
 
+    logger.info(`注册请求: ${username}`);
     const { accessToken, refreshToken, user } = await authService.register(username, password);
 
     // 设置 refreshToken 到 httpOnly Cookie
@@ -46,6 +49,7 @@ export class AuthController {
 
   /** POST /auth/login */
   async login(ctx: Context, _next: Next): Promise<void> {
+    const logger = createLogger('auth-controller', ctx.state.traceId);
     const { username, password } = ctx.request.body as {
       username: string;
       password: string;
@@ -57,6 +61,7 @@ export class AuthController {
       return;
     }
 
+    logger.info(`登录请求: ${username}`);
     const { accessToken, refreshToken, user } = await authService.login(username, password);
 
     ctx.cookies.set(config.cookie.name, refreshToken, {
@@ -75,9 +80,11 @@ export class AuthController {
 
   /** POST /auth/refresh */
   async refresh(ctx: Context, _next: Next): Promise<void> {
+    const logger = createLogger('auth-controller', ctx.state.traceId);
     const refreshToken = ctx.cookies.get(config.cookie.name);
 
     if (!refreshToken) {
+      logger.warn('刷新失败: refreshToken 不存在');
       ctx.status = HttpCode.UNAUTHORIZED;
       ctx.body = { code: ApiCode.FAIL, message: 'refreshToken 不存在', data: null };
       return;
@@ -106,6 +113,9 @@ export class AuthController {
 
   /** POST /auth/logout */
   async logout(ctx: Context, _next: Next): Promise<void> {
+    const logger = createLogger('auth-controller', ctx.state.traceId);
+    logger.info('用户登出');
+
     ctx.cookies.set(config.cookie.name, '', {
       httpOnly: config.cookie.httpOnly,
       secure: config.cookie.secure,
