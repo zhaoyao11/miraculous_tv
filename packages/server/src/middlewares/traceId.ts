@@ -4,12 +4,14 @@
  * 职责：
  * 1. 读取请求头 X-Trace-Id（由 Nginx 网关注入）
  * 2. 如果没有则自动生成（开发环境或 Nginx 未配置）
- * 3. 将 traceId 挂到 ctx.state.traceId，供后续中间件/控制器/服务使用
+ * 3. 通过 AsyncLocalStorage 将 traceId 绑定到整个异步调用链
+ *    后续所有 logger 自动带上 [traceId]，无需手动传参
  * 4. 在响应头中返回 X-Trace-Id，方便前端/排查问题时追踪
  */
 
 import type { Context, Next } from 'koa';
 import crypto from 'crypto';
+import { runWithTraceId } from '../utils/logger';
 
 /** 请求头中的 traceId 字段名 */
 const TRACE_ID_HEADER = 'X-Trace-Id';
@@ -34,5 +36,7 @@ export async function traceIdMiddleware(ctx: Context, next: Next): Promise<void>
   // 响应头返回 traceId，前端 Network 面板可见
   ctx.set(TRACE_ID_HEADER, traceId);
 
-  await next();
+  // 通过 AsyncLocalStorage 将 traceId 绑定到整个异步调用链
+  // 后续所有 getLogger() 创建的 logger 都会自动带上 [traceId]
+  await runWithTraceId(traceId, () => next());
 }

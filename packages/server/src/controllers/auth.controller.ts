@@ -10,18 +10,13 @@ import { authService } from '../services/auth.service';
 import { config } from '../config';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 import type { AccessTokenPayload } from '../utils/jwt';
-import { createLogger } from '../utils/logger';
-import type { TracedLogger } from '../utils/logger';
+import { getLogger } from '../utils/logger';
+
+const logger = getLogger('auth-controller');
 
 export class AuthController {
-  /** 从 ctx 中获取带 traceId 的 logger */
-  private logger(ctx: Context): TracedLogger {
-    return createLogger('auth-controller', ctx.state.traceId);
-  }
-
   /** POST /auth/register */
   async register(ctx: Context, _next: Next): Promise<void> {
-    const logger = this.logger(ctx);
     const { username, password } = ctx.request.body as {
       username: string;
       password: string;
@@ -55,7 +50,6 @@ export class AuthController {
 
   /** POST /auth/login */
   async login(ctx: Context, _next: Next): Promise<void> {
-    const logger = this.logger(ctx);
     const { username, password } = ctx.request.body as {
       username: string;
       password: string;
@@ -86,7 +80,6 @@ export class AuthController {
 
   /** POST /auth/refresh */
   async refresh(ctx: Context, _next: Next): Promise<void> {
-    const logger = this.logger(ctx);
     const refreshToken = ctx.cookies.get(config.cookie.name);
 
     if (!refreshToken) {
@@ -119,7 +112,6 @@ export class AuthController {
 
   /** POST /auth/logout */
   async logout(ctx: Context, _next: Next): Promise<void> {
-    const logger = this.logger(ctx);
     logger.info('用户登出');
 
     ctx.cookies.set(config.cookie.name, '', {

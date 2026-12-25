@@ -18,7 +18,7 @@ import { config } from './config';
 import { AppDataSource } from './data-source';
 import { authRoutes } from './routes';
 import { traceIdMiddleware } from './middlewares';
-import { getLogger, createLogger } from './utils/logger';
+import { getLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
 const logger = getLogger('app');
@@ -59,7 +59,7 @@ async function bootstrap(): Promise<void> {
       await next();
     } catch (err) {
       const error = err as Error & { status?: number };
-      const errorLogger = createLogger('app', ctx.state.traceId);
+      const errorLogger = getLogger('app-error');
       errorLogger.error('未捕获的异常:', error);
       ctx.status = error.status || HttpCode.INTERNAL_SERVER_ERROR;
       ctx.body = {
