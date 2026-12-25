@@ -17,7 +17,7 @@ import path from 'path';
 import { config } from './config';
 import { AppDataSource } from './data-source';
 import { authRoutes } from './routes';
-import { traceIdMiddleware } from './middlewares';
+import { traceIdMiddleware, authMiddleware } from './middlewares';
 import { getLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
 
@@ -47,11 +47,15 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
+  // 静态文件服务（放在鉴权之前，静态资源不走鉴权）
   app.use(
     staticServe(path.join(__dirname, '../public'), {
       maxage: config.isProd ? 1000 * 60 * 60 * 24 : 0, // 生产环境缓存 1 天
     }),
   );
+
+  // 全局鉴权中间件（白名单内的接口可选鉴权，白名单外强制鉴权）
+  app.use(authMiddleware);
 
   // 4. 全局错误处理
   app.use(async (ctx, next) => {

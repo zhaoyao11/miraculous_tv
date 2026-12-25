@@ -1,15 +1,18 @@
 /**
- * JWT 鉴权中间件
+ * JWT 鉴权中间件（全局）
  *
- * 从 Authorization 头解析 Bearer token，验证后将用户信息挂到 ctx.state.user
- * 需要登录的路由在路由级别挂载此中间件
+ * 作为全局中间件统一挂载，通过白名单区分「可选鉴权」和「强制鉴权」：
+ * - 白名单内的路径：带了 token 就解析挂到 ctx.state.user，没带或过期也放行
+ * - 白名单外的路径：无 token 或 token 无效一律 401
+ *
+ * 白名单配置见 config.authWhitelist
  */
 
 import type { Context, Next } from 'koa';
 import { verifyAccessToken } from '../utils/jwt';
 import type { AccessTokenPayload } from '../utils/jwt';
-import { HttpCode } from '@miraculous-tv/shared';
-import { ApiCode } from '@miraculous-tv/shared';
+import { HttpCode, ApiCode } from '@miraculous-tv/shared';
+import { config } from '../config';
 
 /** 扩展 Koa Context 类型，增加 state.user */
 declare module 'koa' {
@@ -22,13 +25,44 @@ declare module 'koa' {
 }
 
 /**
- * 鉴权中间件
- * 验证失败返回 401，验证成功将 payload 挂到 ctx.state.user
+ * 判断路径是否命中白名单（前缀匹配）
+ */
+function isWhitelisted(path: string): boolean {
+  return config.authWhitelist.some((prefix) => path.startsWith(prefix));
+}
+
+/**
+ * 尝试解析 token 并挂到 ctx.state.user
+ * 解析失败不抛异常，返回 false
+ */
+function tryParseToken(ctx: Context): boolean {
+  const authHeader = ctx.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+
+  try {
+    ctx.state.user = verifyAccessToken(authHeader.slice(7));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 全局鉴权中间件
+ *
+ * 白名单内 → 可选鉴权（尝试解析，不阻断）
+ * 白名单外 → 强制鉴权（无 token 或无效 → 401）
  */
 export async function authMiddleware(ctx: Context, next: Next): Promise<void> {
-  const authHeader = ctx.headers.authorization;
+  // 白名单：可选鉴权，尝试解析但不阻断
+  if (isWhitelisted(ctx.path)) {
+    tryParseToken(ctx);
+    await next();
+    return;
+  }
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  // 非白名单：强制鉴权
+  if (!tryParseToken(ctx)) {
     ctx.status = HttpCode.UNAUTHORIZED;
     ctx.body = {
       code: ApiCode.FAIL,
@@ -36,39 +70,6 @@ export async function authMiddleware(ctx: Context, next: Next): Promise<void> {
       data: null,
     };
     return;
-  }
-
-  const token = authHeader.slice(7);
-
-  try {
-    ctx.state.user = verifyAccessToken(token);
-    await next();
-  } catch {
-    ctx.status = HttpCode.UNAUTHORIZED;
-    ctx.body = {
-      code: ApiCode.FAIL,
-      message: '登录已过期，请重新登录',
-      data: null,
-    };
-  }
-}
-
-/**
- * 可选鉴权中间件
- *
- * 带了 token 就解析并挂到 ctx.state.user，没带或过期就跳过，不返回 401
- * 适用于游客也能访问、但登录后返回更多数据的接口（如首页、个人主页等）
- */
-export async function optionalAuthMiddleware(ctx: Context, next: Next): Promise<void> {
-  const authHeader = ctx.headers.authorization;
-
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice(7);
-    try {
-      ctx.state.user = verifyAccessToken(token);
-    } catch {
-      // token 过期或无效，不阻断请求，ctx.state.user 保持 undefined
-    }
   }
 
   await next();

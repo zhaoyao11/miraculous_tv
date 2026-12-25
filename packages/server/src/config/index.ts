@@ -63,6 +63,21 @@ export const config = {
 
   /** FFmpeg 路径 */
   ffmpegPath: process.env.FFMPEG_PATH || 'ffmpeg',
+
+  /**
+   * 鉴权白名单
+   *
+   * 命中白名单的路径走「可选鉴权」：带了 token 就解析，没带或过期也放行
+   * 未命中的路径走「强制鉴权」：无 token 或 token 过期一律 401
+   *
+   * 使用前缀匹配，如 '/api/auth/profile' 匹配以该字符串开头的所有路径
+   */
+  authWhitelist: [
+    '/api/auth/register', // 注册
+    '/api/auth/login', // 登录
+    '/api/auth/refresh', // 刷新 token
+    '/api/auth/profile', // 获取用户信息（游客返回 null）
+  ],
 } as const;
 
 export type Config = typeof config;
