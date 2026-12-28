@@ -5,6 +5,8 @@ export type {
   RegisterRequest,
   LoginResponse,
   RefreshTokenResponse,
+  UpdateUserRequest,
+  UserQuery,
 } from './user';
 export type {
   Video,

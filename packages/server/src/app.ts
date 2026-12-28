@@ -16,7 +16,7 @@ import staticServe from 'koa-static';
 import path from 'path';
 import { config } from './config';
 import { AppDataSource } from './data-source';
-import { authRoutes, categoryRoutes, videoRoutes } from './routes';
+import { authRoutes, categoryRoutes, videoRoutes, userRoutes } from './routes';
 import { traceIdMiddleware, authMiddleware } from './middlewares';
 import { getLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
@@ -78,6 +78,7 @@ async function bootstrap(): Promise<void> {
   app.use(authRoutes.routes()).use(authRoutes.allowedMethods());
   app.use(categoryRoutes.routes()).use(categoryRoutes.allowedMethods());
   app.use(videoRoutes.routes()).use(videoRoutes.allowedMethods());
+  app.use(userRoutes.routes()).use(userRoutes.allowedMethods());
 
   // 6. 启动 Kafka Consumer（监听转码结果）
   // Kafka 连接失败不阻断 HTTP 服务启动，后台会自动重试

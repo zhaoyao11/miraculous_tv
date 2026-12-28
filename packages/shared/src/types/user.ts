@@ -1,4 +1,5 @@
 import type { Role } from '../constants/role';
+import type { PaginationQuery } from './common';
 
 /**
  * 用户信息
@@ -45,4 +46,22 @@ export interface LoginResponse {
  */
 export interface RefreshTokenResponse {
   accessToken: string;
+}
+
+/**
+ * 更新用户请求（管理员操作）
+ */
+export interface UpdateUserRequest {
+  nickname?: string;
+  avatar?: string;
+  bio?: string;
+  role?: Role;
+}
+
+/**
+ * 用户列表查询参数
+ */
+export interface UserQuery extends PaginationQuery {
+  /** 按用户名或昵称模糊搜索 */
+  keyword?: string;
 }

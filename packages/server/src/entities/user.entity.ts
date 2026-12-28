@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
   Index,
 } from 'typeorm';
 import { Role } from '@miraculous-tv/shared';
@@ -43,4 +44,13 @@ export class User {
 
   @UpdateDateColumn({ type: 'timestamp', name: 'updated_at', comment: '更新时间' })
   updatedAt: Date;
+
+  /**
+   * 软删除时间
+   *
+   * 使用 TypeORM DeleteDateColumn：调用 repository.softDelete() 后自动填充。
+   * 后续所有 find 查询会自动过滤 deletedAt 不为空的记录，无需手动加 where 条件。
+   */
+  @DeleteDateColumn({ type: 'timestamp', name: 'deleted_at', comment: '软删除时间' })
+  deletedAt: Date | null;
 }
