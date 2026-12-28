@@ -215,7 +215,7 @@ async function handlePublish() {
 }
 
 onMounted(() => {
-  categoryApi.findAll().then((list) => {
+  categoryApi.findAllPublic().then((list) => {
     categories.value = list;
   });
 });

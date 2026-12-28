@@ -318,7 +318,7 @@ async function handleDelete(record: Video) {
 }
 
 onMounted(() => {
-  categoryApi.findAll().then((list) => {
+  categoryApi.findAllPublic().then((list) => {
     categories.value = list;
   });
   fetchVideos();

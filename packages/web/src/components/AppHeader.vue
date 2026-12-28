@@ -103,7 +103,7 @@ const selectedCategoryId = ref(Number(route.query.categoryId) || 0);
 
 async function fetchCategories() {
   try {
-    categories.value = await categoryApi.findAll();
+    categories.value = await categoryApi.findAllPublic();
   } catch {
     // 忽略错误
   }

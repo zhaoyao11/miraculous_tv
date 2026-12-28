@@ -4,8 +4,10 @@
 export interface Category {
   id: number;
   name: string;
-  icon: string;
+  /** 排序权重（越小越靠前） */
   sort: number;
+  /** 是否在前台展示（false 则不返回给客户端） */
+  visible: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -15,8 +17,8 @@ export interface Category {
  */
 export interface CreateCategoryRequest {
   name: string;
-  icon?: string;
   sort?: number;
+  visible?: boolean;
 }
 
 /**
@@ -24,6 +26,6 @@ export interface CreateCategoryRequest {
  */
 export interface UpdateCategoryRequest {
   name?: string;
-  icon?: string;
   sort?: number;
+  visible?: boolean;
 }

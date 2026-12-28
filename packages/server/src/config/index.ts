@@ -77,7 +77,7 @@ export const config = {
     '/api/auth/login', // 登录
     '/api/auth/refresh', // 刷新 token
     '/api/auth/profile', // 获取用户信息（游客返回 null）
-    '/api/categories', // 分类列表（游客可访问）
+    '/api/categories/public', // 前台可见分类（游客可访问）
     '/api/videos', // 视频列表/详情（游客可访问）
   ],
 } as const;

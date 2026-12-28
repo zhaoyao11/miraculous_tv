@@ -2,6 +2,10 @@
  * 分类服务层
  *
  * 负责分类的 CRUD 业务逻辑
+ *
+ * 前台与后台的区别：
+ * - findAllPublic：前台客户端调用，只返回 visible=true 的分类，按 sort 排序
+ * - findAll：后台管理端调用，返回全部分类（含 visible=false），按 sort 排序
  */
 
 import { AppDataSource } from '../data-source';
@@ -14,7 +18,21 @@ const logger = getLogger('category-service');
 const categoryRepository = AppDataSource.getRepository(Category);
 
 export class CategoryService {
-  /** 获取所有分类（按 sort 排序） */
+  /**
+   * 获取前台可见分类（仅 visible=true，按 sort 排序）
+   * 供客户端 header 分类导航使用
+   */
+  async findAllPublic(): Promise<Category[]> {
+    return categoryRepository.find({
+      where: { visible: true },
+      order: { sort: 'ASC' },
+    });
+  }
+
+  /**
+   * 获取全部分类（含 visible=false，按 sort 排序）
+   * 供后台管理端使用
+   */
   async findAll(): Promise<Category[]> {
     return categoryRepository.find({ order: { sort: 'ASC' } });
   }
@@ -25,7 +43,7 @@ export class CategoryService {
   }
 
   /** 创建分类 */
-  async create(data: { name: string; icon?: string; sort?: number }): Promise<Category> {
+  async create(data: { name: string; sort?: number; visible?: boolean }): Promise<Category> {
     // 检查名称是否重复
     const existing = await categoryRepository.findOne({ where: { name: data.name } });
     if (existing) {
@@ -37,8 +55,8 @@ export class CategoryService {
 
     const category = categoryRepository.create({
       name: data.name,
-      icon: data.icon || '',
       sort: data.sort ?? 0,
+      visible: data.visible ?? true,
     });
     await categoryRepository.save(category);
     logger.info(`分类创建成功: id=${category.id}, name=${category.name}`);
@@ -48,7 +66,7 @@ export class CategoryService {
   /** 更新分类 */
   async update(
     id: number,
-    data: { name?: string; icon?: string; sort?: number },
+    data: { name?: string; sort?: number; visible?: boolean },
   ): Promise<Category> {
     const category = await categoryRepository.findOne({ where: { id } });
     if (!category) {

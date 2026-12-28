@@ -19,11 +19,11 @@ export class Category {
   @Column({ type: 'varchar', length: 50, comment: '分类名称' })
   name: string;
 
-  @Column({ type: 'varchar', length: 200, default: '', comment: '图标' })
-  icon: string;
-
   @Column({ type: 'int', default: 0, comment: '排序权重（越小越靠前）' })
   sort: number;
+
+  @Column({ type: 'boolean', default: true, comment: '是否在前台展示（false 则不返回给客户端）' })
+  visible: boolean;
 
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
   createdAt: Date;

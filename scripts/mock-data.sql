@@ -16,13 +16,16 @@ INSERT INTO users (id, username, password, nickname, avatar, bio, role, created_
 (5, 'diana',   '$2a$10$nWSDHe6q.11oirF0wLfe1e51J0OK.d7kspqTMkJRXinuavPu2PIW.', '戴安娜',     'https://api.dicebear.com/7.x/avataaars/svg?seed=diana',  '旅行达人，用镜头记录世界', 'user',  NOW() - INTERVAL 10 DAY, NOW() - INTERVAL 10 DAY);
 
 -- ==================== categories ====================
-INSERT INTO categories (id, name, icon, sort, created_at, updated_at) VALUES
-(1, '科技', '💻', 1, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
-(2, '编程', '⌨️', 2, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
-(3, '美食', '🍜', 3, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
-(4, '旅行', '✈️', 4, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
-(5, '音乐', '🎵', 5, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
-(6, '游戏', '🎮', 6, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY);
+-- visible=true 的分类会在前台 Header 中展示，visible=false 的仅后台管理端可见
+INSERT INTO categories (id, name, sort, visible, created_at, updated_at) VALUES
+(1, '科技', 1, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(2, '编程', 2, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(3, '美食', 3, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(4, '旅行', 4, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(5, '音乐', 5, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(6, '游戏', 6, true,  NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(7, '生活', 7, false, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY),
+(8, '体育', 8, false, NOW() - INTERVAL 28 DAY, NOW() - INTERVAL 28 DAY);
 
 -- ==================== videos ====================
 INSERT INTO videos (id, title, description, cover, playUrl, originalKey, m3u8Key, duration, status, viewCount, likeCount, commentCount, user_id, category_id, created_at, updated_at) VALUES
