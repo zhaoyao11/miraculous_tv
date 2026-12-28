@@ -37,6 +37,29 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/admin',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { requiresAdmin: true },
+    children: [
+      {
+        path: '',
+        redirect: { name: 'AdminCategory' },
+      },
+      {
+        path: 'categories',
+        name: 'AdminCategory',
+        component: () => import('@/views/admin/categoryManageView.vue'),
+        meta: { title: '分类管理', requiresAdmin: true },
+      },
+      {
+        path: 'users',
+        name: 'AdminUser',
+        component: () => import('@/views/admin/userManageView.vue'),
+        meta: { title: '人员管理', requiresAdmin: true },
+      },
+    ],
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/NotFoundView.vue'),

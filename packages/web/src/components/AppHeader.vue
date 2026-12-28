@@ -57,6 +57,12 @@
                   <a-menu-item key="profile">
                     个人设置
                   </a-menu-item>
+                  <a-menu-item
+                    v-if="userStore.isAdmin()"
+                    key="admin"
+                  >
+                    后台管理
+                  </a-menu-item>
                   <a-menu-item key="logout">
                     登出
                   </a-menu-item>
@@ -129,6 +135,8 @@ watch(
 async function handleMenuClick({ key }: { key: string }) {
   if (key === 'logout') {
     await userStore.logout();
+  } else if (key === 'admin') {
+    router.push('/admin');
   }
 }
 
