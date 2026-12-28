@@ -16,7 +16,7 @@ import staticServe from 'koa-static';
 import path from 'path';
 import { config } from './config';
 import { AppDataSource } from './data-source';
-import { authRoutes } from './routes';
+import { authRoutes, categoryRoutes, videoRoutes } from './routes';
 import { traceIdMiddleware, authMiddleware } from './middlewares';
 import { getLogger } from './utils/logger';
 import { ApiCode, HttpCode } from '@miraculous-tv/shared';
@@ -76,8 +76,20 @@ async function bootstrap(): Promise<void> {
 
   // 5. 业务路由
   app.use(authRoutes.routes()).use(authRoutes.allowedMethods());
+  app.use(categoryRoutes.routes()).use(categoryRoutes.allowedMethods());
+  app.use(videoRoutes.routes()).use(videoRoutes.allowedMethods());
 
-  // 6. 启动 HTTP 服务
+  // 6. 启动 Kafka Consumer（监听转码结果）
+  // Kafka 连接失败不阻断 HTTP 服务启动，后台会自动重试
+  try {
+    const { startTranscodeResultConsumer } = await import('./mq/kafka');
+    const { videoService } = await import('./services/video.service');
+    await startTranscodeResultConsumer((result) => videoService.handleTranscodeResult(result));
+  } catch (err) {
+    logger.error('Kafka Consumer 启动失败，HTTP 服务仍将启动，Kafka 会自动重试连接:', err as Error);
+  }
+
+  // 7. 启动 HTTP 服务
   app.listen(config.port, () => {
     logger.info(`🚀 服务已启动: http://localhost:${config.port} (${config.env})`);
   });
