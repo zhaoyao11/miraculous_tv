@@ -8,12 +8,14 @@
         >
           Miraculous TV
         </div>
+      </div>
 
+      <div class="header-category-container">
         <!-- 分类导航 -->
         <nav class="category-nav">
           <a-radio-group
             v-model:value="selectedCategoryId"
-            button-style="solid"
+            class="category-radio-group"
             size="small"
             @change="handleCategoryChange"
           >
@@ -211,5 +213,41 @@ onMounted(fetchCategories);
 .username {
   cursor: pointer;
   color: #333;
+}
+
+.header-category-container {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 分类导航：纯文字样式，去掉按钮边框和分隔线 */
+.category-radio-group :deep(.ant-radio-button-wrapper) {
+  border: 0;
+  font-size: 18px;
+  margin-left: 20px;
+  padding-inline: 4px;
+  color: #333;
+  transition: color 0.2s;
+}
+
+.category-radio-group :deep(.ant-radio-button-wrapper)::before {
+  width: 0;
+}
+
+.category-radio-group :deep(.ant-radio-button-wrapper:hover) {
+  color: #1677ff;
+}
+
+/* 选中态：仅字体变蓝，无背景、无阴影 */
+.category-radio-group :deep(.ant-radio-button-wrapper-checked) {
+  color: #1677ff;
+  background: transparent;
+  box-shadow: none;
+}
+
+.category-radio-group :deep(.ant-radio-button-wrapper-checked:hover) {
+  color: #1677ff;
 }
 </style>
