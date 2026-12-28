@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
     },
 
     build: {
+      // sourcemap：开发环境开启方便调试；生产环境关闭，防止源码泄露
+      sourcemap: !isProd,
       // chunk 大小警告阈值（KB）
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
