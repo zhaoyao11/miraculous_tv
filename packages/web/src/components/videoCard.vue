@@ -1,72 +1,145 @@
 <template>
-  <div class="video-feed-card-container">
-    <!-- 缩略图容器 -->
-    <div class="thumbnail-container">
+  <div
+    class="video-card"
+    @click="goToDetail"
+  >
+    <!-- 缩略图 -->
+    <div class="thumbnail">
       <img
-        src="https://i1.hdslb.com/bfs/archive/eca39516c7afe248f1f54f90f264ec99da099350.jpg@672w_378h_1c_!web-home-common-cover.avif"
-        alt="默认图"
+        v-if="video.cover"
+        :src="video.cover"
+        :alt="video.title"
       >
+      <div
+        v-else
+        class="thumbnail-placeholder"
+      >
+        <PictureOutlined />
+      </div>
+      <span class="duration">{{ formatDuration(video.duration) }}</span>
     </div>
 
-    <!-- 文本容器 -->
-    <div class="text-container">
-      <div class="text-description-container">
-        <span>国产手机什么时候才能拥有--审美自主权过场测试才哦我和哦富贵花哇</span>
-      </div>
-      <div class="text-author-time-container">
-        <span class="focus">已关注</span>
-        <span class="author">大虾试车真香</span>
-        <span class="time"> · 昨天13:33</span>
+    <!-- 文本区 -->
+    <div class="info">
+      <h3
+        class="title"
+        :title="video.title"
+      >
+        {{ video.title }}
+      </h3>
+      <div class="meta">
+        <span
+          v-if="video.nickname"
+          class="author"
+        >{{ video.nickname }}</span>
+        <span class="views">{{ formatViews(video.viewCount) }} 次观看</span>
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts" setup></script>
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import { PictureOutlined } from '@ant-design/icons-vue';
+import type { Video } from '@miraculous-tv/shared';
+
+const props = defineProps<{
+  video: Video;
+}>();
+
+const router = useRouter();
+
+function goToDetail() {
+  router.push(`/video/${props.video.id}`);
+}
+
+function formatDuration(seconds: number): string {
+  if (!seconds) return '00:00';
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatViews(count: number): string {
+  if (count >= 10000) return (count / 10000).toFixed(1) + '万';
+  return String(count);
+}
+</script>
 
 <style scoped>
-.video-feed-card-container {
-  width: 240px;
-  height: 208px;
+.video-card {
+  cursor: pointer;
   display: flex;
   flex-direction: column;
-  background-color: rgb(235, 108, 108);
+  transition: transform 0.2s;
 }
 
-.thumbnail-container {
-  width: 240px;
-  height: 135px;
-  background-color: #eee;
+.video-card:hover {
+  transform: translateY(-2px);
 }
 
-.text-description-container {
-  height: 44px;
-  max-width: 210px;
+.thumbnail {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
   overflow: hidden;
-  line-height: 22px;
-  -webkit-line-clamp: 2;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
+  background-color: #f0f0f0;
 }
 
-.text-author-time-container {
-  margin-top: 5px;
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnail-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+  font-size: 32px;
+}
+
+.duration {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 12px;
+}
+
+.info {
+  padding: 8px 4px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: #1a1a1a;
+}
+
+.meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #999;
 }
 
 .author {
-  color: rgb(146, 146, 146);
-  font-size: 14px;
-  margin-left: 5px;
-}
-
-.time {
-  color: rgb(146, 146, 146);
-  font-size: 14px;
-}
-
-.focus {
-  background-color: rgb(201, 121, 0);
-  color: rgb(245, 104, 10);
-  font-size: 14px;
+  color: #666;
 }
 </style>

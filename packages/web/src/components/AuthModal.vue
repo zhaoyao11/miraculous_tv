@@ -198,7 +198,7 @@ async function handleLogin(): Promise<void> {
   try {
     await userStore.login(loginForm.username, loginForm.password);
     message.success('登录成功');
-    handleClose();
+    resetForms();
     emit('success');
   } catch {
     // 错误信息由响应拦截器统一处理
@@ -212,7 +212,7 @@ async function handleRegister(): Promise<void> {
   try {
     await userStore.register(registerForm.username, registerForm.password);
     message.success('注册成功');
-    handleClose();
+    resetForms();
     emit('success');
   } catch {
     // 错误信息由响应拦截器统一处理
@@ -221,11 +221,16 @@ async function handleRegister(): Promise<void> {
   }
 }
 
-function handleClose(): void {
-  emit('update:open', false);
-  // 重置表单
+/** 仅重置表单，不关闭弹窗 */
+function resetForms(): void {
   loginFormRef.value?.resetFields();
   registerFormRef.value?.resetFields();
   activeTab.value = 'login';
+}
+
+/** 用户主动关闭弹窗（点击遮罩/ESC/取消） */
+function handleClose(): void {
+  emit('update:open', false);
+  resetForms();
 }
 </script>

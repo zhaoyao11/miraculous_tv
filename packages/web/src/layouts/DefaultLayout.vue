@@ -10,24 +10,41 @@
         <!-- 用户区域 -->
         <div class="user-area">
           <template v-if="userStore.loggedIn">
-            <a-dropdown>
-              <span class="username">{{ userStore.userInfo?.username }}</span>
-              <template #overlay>
-                <a-menu @click="handleMenuClick">
-                  <a-menu-item key="profile">
-                    个人设置
-                  </a-menu-item>
-                  <a-menu-item key="logout">
-                    登出
-                  </a-menu-item>
-                </a-menu>
-              </template>
-            </a-dropdown>
+            <a-space>
+              <a-button
+                type="text"
+                @click="router.push('/upload')"
+              >
+                <template #icon>
+                  <UploadOutlined />
+                </template>
+                上传
+              </a-button>
+              <a-button
+                type="text"
+                @click="router.push('/my-videos')"
+              >
+                我的视频
+              </a-button>
+              <a-dropdown>
+                <span class="username">{{ userStore.userInfo?.username }}</span>
+                <template #overlay>
+                  <a-menu @click="handleMenuClick">
+                    <a-menu-item key="profile">
+                      个人设置
+                    </a-menu-item>
+                    <a-menu-item key="logout">
+                      登出
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
+            </a-space>
           </template>
           <template v-else>
             <a-button
               type="primary"
-              @click="authModalOpen = true"
+              @click="userStore.openAuthModal()"
             >
               登录 / 注册
             </a-button>
@@ -43,23 +60,37 @@
 
     <!-- 登录/注册弹窗 -->
     <AuthModal
-      v-model:open="authModalOpen"
-      @success="authModalOpen = false"
+      :open="userStore.authModalVisible"
+      @update:open="handleAuthModalUpdate"
+      @success="handleAuthSuccess"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useUserStore } from '@/stores';
 import AuthModal from '@/components/AuthModal.vue';
+import { UploadOutlined } from '@ant-design/icons-vue';
 
+const router = useRouter();
 const userStore = useUserStore();
-const authModalOpen = ref(false);
 
 async function handleMenuClick({ key }: { key: string }) {
   if (key === 'logout') {
     await userStore.logout();
+  }
+}
+
+/** 登录/注册成功回调 */
+function handleAuthSuccess(): void {
+  userStore.closeAuthModal();
+}
+
+/** 弹窗 open 状态变化回调（用户点击遮罩/ESC 关闭时触发） */
+function handleAuthModalUpdate(open: boolean): void {
+  if (!open) {
+    userStore.closeAuthModal();
   }
 }
 </script>
