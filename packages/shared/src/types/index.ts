@@ -6,3 +6,13 @@ export type {
   LoginResponse,
   RefreshTokenResponse,
 } from './user';
+export type {
+  Video,
+  VideoQuery,
+  UploadVideoRequest,
+  UpdateVideoRequest,
+  PublishVideoRequest,
+  TranscodeJobData,
+  TranscodeResult,
+} from './video';
+export type { Category, CreateCategoryRequest, UpdateCategoryRequest } from './category';
