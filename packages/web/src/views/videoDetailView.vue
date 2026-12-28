@@ -115,7 +115,8 @@ async function initPlayer(url: string, poster: string) {
     const HlsPlugin = (await import('xgplayer-hls')).default;
 
     player = new Player({
-      id: playerContainer.value,
+      // xgplayer 支持 id（选择器）或 el（DOM 元素），这里传的是 ref 拿到的 DOM 元素
+      el: playerContainer.value,
       url,
       poster,
       plugins: [HlsPlugin],
