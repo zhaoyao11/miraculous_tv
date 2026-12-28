@@ -1,25 +1,5 @@
 <template>
   <div class="home">
-    <!-- 分类筛选 -->
-    <div class="category-bar">
-      <a-radio-group
-        v-model:value="selectedCategoryId"
-        button-style="solid"
-        @change="handleCategoryChange"
-      >
-        <a-radio-button :value="0">
-          全部
-        </a-radio-button>
-        <a-radio-button
-          v-for="cat in categories"
-          :key="cat.id"
-          :value="cat.id"
-        >
-          {{ cat.name }}
-        </a-radio-button>
-      </a-radio-group>
-    </div>
-
     <!-- 视频列表 -->
     <a-spin :spinning="loading">
       <div
@@ -55,34 +35,32 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { videoApi, categoryApi } from '@/api';
+import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { videoApi } from '@/api';
 import VideoCard from '@/components/videoCard.vue';
-import type { Video, Category } from '@miraculous-tv/shared';
+import type { Video } from '@miraculous-tv/shared';
 
-const categories = ref<Category[]>([]);
+const route = useRoute();
 const videoList = ref<Video[]>([]);
 const loading = ref(false);
-const selectedCategoryId = ref(0);
 const currentPage = ref(1);
 const pageSize = 12;
 const total = ref(0);
 
-async function fetchCategories() {
-  try {
-    categories.value = await categoryApi.findAll();
-  } catch {
-    // 忽略错误，分类不是必须的
-  }
+/** 从路由 query 读取分类筛选（由 header 中的分类导航设置） */
+function getCategoryId(): number {
+  return Number(route.query.categoryId) || 0;
 }
 
 async function fetchVideos() {
   loading.value = true;
   try {
+    const categoryId = getCategoryId();
     const result = await videoApi.getList({
       page: currentPage.value,
       pageSize,
-      categoryId: selectedCategoryId.value || undefined,
+      categoryId: categoryId || undefined,
       sort: 'latest',
     });
     videoList.value = result.list as Video[];
@@ -92,31 +70,26 @@ async function fetchVideos() {
   }
 }
 
-function handleCategoryChange() {
-  currentPage.value = 1;
-  fetchVideos();
-}
-
 function handlePageChange(page: number) {
   currentPage.value = page;
   fetchVideos();
 }
 
-onMounted(() => {
-  fetchCategories();
-  fetchVideos();
-});
+/** 路由 query 变化时重新加载视频（分类切换 / 页面刷新） */
+watch(
+  () => route.query.categoryId,
+  () => {
+    currentPage.value = 1;
+    fetchVideos();
+  },
+);
+
+onMounted(fetchVideos);
 </script>
 
 <style scoped>
 .home {
   width: 100%;
-}
-
-.category-bar {
-  margin-bottom: 24px;
-  overflow-x: auto;
-  white-space: nowrap;
 }
 
 .video-grid {

@@ -1,98 +1,16 @@
 <template>
   <div class="layout">
-    <!-- 顶部导航栏 -->
-    <header class="header">
-      <div class="header-inner">
-        <div class="logo">
-          Miraculous TV
-        </div>
-
-        <!-- 用户区域 -->
-        <div class="user-area">
-          <template v-if="userStore.loggedIn">
-            <a-space>
-              <a-button
-                type="text"
-                @click="router.push('/upload')"
-              >
-                <template #icon>
-                  <UploadOutlined />
-                </template>
-                上传
-              </a-button>
-              <a-button
-                type="text"
-                @click="router.push('/my-videos')"
-              >
-                我的视频
-              </a-button>
-              <a-dropdown>
-                <span class="username">{{ userStore.userInfo?.username }}</span>
-                <template #overlay>
-                  <a-menu @click="handleMenuClick">
-                    <a-menu-item key="profile">
-                      个人设置
-                    </a-menu-item>
-                    <a-menu-item key="logout">
-                      登出
-                    </a-menu-item>
-                  </a-menu>
-                </template>
-              </a-dropdown>
-            </a-space>
-          </template>
-          <template v-else>
-            <a-button
-              type="primary"
-              @click="userStore.openAuthModal()"
-            >
-              登录 / 注册
-            </a-button>
-          </template>
-        </div>
-      </div>
-    </header>
+    <AppHeader />
 
     <!-- 内容区 -->
     <main class="content">
       <router-view />
     </main>
-
-    <!-- 登录/注册弹窗 -->
-    <AuthModal
-      :open="userStore.authModalVisible"
-      @update:open="handleAuthModalUpdate"
-      @success="handleAuthSuccess"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import { useUserStore } from '@/stores';
-import AuthModal from '@/components/AuthModal.vue';
-import { UploadOutlined } from '@ant-design/icons-vue';
-
-const router = useRouter();
-const userStore = useUserStore();
-
-async function handleMenuClick({ key }: { key: string }) {
-  if (key === 'logout') {
-    await userStore.logout();
-  }
-}
-
-/** 登录/注册成功回调 */
-function handleAuthSuccess(): void {
-  userStore.closeAuthModal();
-}
-
-/** 弹窗 open 状态变化回调（用户点击遮罩/ESC 关闭时触发） */
-function handleAuthModalUpdate(open: boolean): void {
-  if (!open) {
-    userStore.closeAuthModal();
-  }
-}
+import AppHeader from '@/components/AppHeader.vue';
 </script>
 
 <style scoped>
@@ -101,38 +19,6 @@ function handleAuthModalUpdate(open: boolean): void {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-}
-
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  width: 100%;
-  height: 56px;
-  background-color: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  max-width: 1200px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.logo {
-  font-size: 18px;
-  font-weight: bold;
-  color: #1677ff;
-}
-
-.username {
-  cursor: pointer;
-  color: #333;
 }
 
 .content {

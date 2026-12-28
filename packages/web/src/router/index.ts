@@ -81,7 +81,7 @@ router.beforeEach(async (to, _from, next) => {
 
   // 设置页面标题
   if (to.meta.title) {
-    document.title = `${to.meta.title} - Miraculous TV`;
+    document.title = 'Miraculous TV';
   }
 
   const needAuth = to.meta.requiresAuth as boolean;
